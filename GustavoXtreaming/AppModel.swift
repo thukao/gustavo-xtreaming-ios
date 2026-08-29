@@ -15,14 +15,26 @@ final class AppModel: ObservableObject {
     func start() async { await refreshActivation() }
 
     func refreshActivation() async {
+        guard !isLoading else { return }
+        isLoading = true
+        message = "Verificando ativação…"
         state = .checking
+        defer { isLoading = false }
+
         do {
             let payload = try await ActivationService.shared.activate()
             message = payload.message
             profiles = payload.profiles
             selectedProfile = payload.profiles.first
-            state = payload.active && !payload.profiles.isEmpty ? .ready : .needsActivation
+
+            if payload.active, let first = payload.profiles.first {
+                selectedProfile = first
+                state = .ready
+            } else {
+                state = .needsActivation
+            }
         } catch {
+            message = error.localizedDescription
             state = .error(error.localizedDescription)
         }
     }

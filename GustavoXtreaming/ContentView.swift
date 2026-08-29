@@ -41,8 +41,16 @@ private struct ActivationView: View {
                 Text("Informe o código abaixo no seu painel para liberar o acesso.").multilineTextAlignment(.center).foregroundStyle(.secondary)
                 Text(DeviceIdentity.shared.displayCode).font(.system(.title3, design: .monospaced).bold()).padding().background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
                 if !app.message.isEmpty { Text(app.message).font(.footnote).foregroundStyle(.secondary) }
-                Button("VERIFICAR ATIVAÇÃO") { Task { await app.refreshActivation() } }
-                    .buttonStyle(.borderedProminent).tint(.red)
+                Button {
+                    Task { await app.refreshActivation() }
+                } label: {
+                    HStack(spacing: 10) {
+                        if app.isLoading { ProgressView().tint(.white) }
+                        Text(app.isLoading ? "VERIFICANDO…" : "VERIFICAR ATIVAÇÃO")
+                    }
+                }
+                .disabled(app.isLoading)
+                .buttonStyle(.borderedProminent).tint(.red)
             }.padding(28)
         }
     }
