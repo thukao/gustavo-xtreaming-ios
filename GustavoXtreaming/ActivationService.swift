@@ -61,7 +61,7 @@ actor ActivationService {
         // versões usam profiles/servers/playlists/data e outras serializam a lista
         // como texto JSON. Normalizamos todos esses formatos.
         var candidates: [[String: Any]] = []
-        for key in ["result", "profiles", "servers", "playlists", "playlist", "items", "data"] {
+        for key in ["urls", "result", "profiles", "servers", "playlists", "playlist", "items", "data"] {
             if let value = root[key] {
                 candidates.append(contentsOf: dictionaries(from: value))
             }
@@ -77,7 +77,7 @@ actor ActivationService {
             if let nested = root[key] {
                 for dict in dictionaries(from: nested) {
                     if looksLikeProfile(dict) { candidates.append(dict) }
-                    for innerKey in ["result", "profiles", "servers", "playlists", "data"] {
+                    for innerKey in ["urls", "result", "profiles", "servers", "playlists", "data"] {
                         if let innerValue = dict[innerKey] {
                             candidates.append(contentsOf: dictionaries(from: innerValue))
                         }
@@ -96,15 +96,20 @@ actor ActivationService {
             }
         }
 
+        // O PHP original usa `mac_registered` como o status real de liberação.
+        // `success` (quando existe) significa apenas que a requisição foi processada.
+        let macRegistered = firstBool(in: root, keys: ["mac_registered", "macRegistered"])
         let explicitSuccess = firstBool(in: root, keys: ["success", "active", "activated", "is_active", "enabled", "status"])
         let deniedByText = isDeniedMessage(message)
 
-        // No protocolo original `success=true` indica que o servidor entendeu a
-        // requisição; para entrar no player ainda precisamos da lista configurada.
         let serverAccepted = explicitSuccess ?? true
-        let active = serverAccepted && !profiles.isEmpty && !deniedByText
+        let active = (macRegistered ?? (serverAccepted && !profiles.isEmpty)) && !deniedByText
 
-        if serverAccepted && profiles.isEmpty && !deniedByText {
+        if macRegistered == false && !deniedByText {
+            if message.isEmpty {
+                message = "Dispositivo encontrado, mas ainda não está liberado no painel ou não possui servidor configurado."
+            }
+        } else if serverAccepted && profiles.isEmpty && !deniedByText {
             if message.isEmpty {
                 message = "Ativação reconhecida, mas o painel ainda não retornou nenhuma lista/servidor para este aparelho. Confira DNS, usuário e senha do cliente e tente novamente."
             } else {

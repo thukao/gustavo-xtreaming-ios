@@ -5,6 +5,9 @@
     <key>CFBundleDisplayName</key><string>GUSTAVO XTREAMING</string>
     <key>CFBundleName</key><string>GustavoXtreaming</string>
     <key>CFBundleIdentifier</key><string>com.gustavo.xtreaming</string>
+    <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
     <key>CFBundleShortVersionString</key><string>2.0</string>
     <key>CFBundleVersion</key><string>200</string>
     <key>UILaunchScreen</key><dict><key>UIColorName</key><string></string></dict>
