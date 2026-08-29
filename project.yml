@@ -1,0 +1,19 @@
+name: GustavoXtreaming
+options:
+  bundleIdPrefix: com.gustavo
+settings:
+  base:
+    IPHONEOS_DEPLOYMENT_TARGET: 16.0
+targets:
+  GustavoXtreaming:
+    type: application
+    platform: iOS
+    sources:
+      - GustavoXtreaming
+    info:
+      path: GustavoXtreaming/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.gustavo.xtreaming
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
