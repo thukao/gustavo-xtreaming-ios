@@ -39,7 +39,7 @@ private struct ActivationView: View {
                 Image("Logo").resizable().scaledToFit().frame(maxWidth: 260)
                 Text("ATIVE SEU APLICATIVO").font(.title2.bold())
                 Text("Informe o código abaixo no seu painel para liberar o acesso.").multilineTextAlignment(.center).foregroundStyle(.secondary)
-                Text(DeviceIdentity.shared.virtualMAC).font(.system(.title3, design: .monospaced).bold()).padding().background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
+                Text(DeviceIdentity.shared.displayCode).font(.system(.title3, design: .monospaced).bold()).padding().background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
                 if !app.message.isEmpty { Text(app.message).font(.footnote).foregroundStyle(.secondary) }
                 Button("VERIFICAR ATIVAÇÃO") { Task { await app.refreshActivation() } }
                     .buttonStyle(.borderedProminent).tint(.red)
@@ -255,7 +255,7 @@ private struct SettingsView: View {
         NavigationStack {
             Form {
                 Section("Conta") {
-                    LabeledContent("Dispositivo", value: DeviceIdentity.shared.virtualMAC)
+                    LabeledContent("Dispositivo", value: DeviceIdentity.shared.displayCode)
                     if app.profiles.count > 1 {
                         Picker("Lista/Servidor", selection: Binding(get: { app.selectedProfile?.id }, set: { id in app.selectedProfile = app.profiles.first { $0.id == id } })) {
                             ForEach(app.profiles) { profile in Text(profile.name).tag(Optional(profile.id)) }
